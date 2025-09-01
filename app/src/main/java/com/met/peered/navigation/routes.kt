@@ -12,4 +12,8 @@ const val ROUTE_TUTOR_SESSION="session"
 const val ROUTE_MESSAGE="message"
 const val ROUTE_STUDENT="student"
 const val ROUTE_TUTOR="tutor"
+const val ROUTE_ADD_SESSION="add session"
+const val ROUTE_BOOK_SESSION="book session"
+
+
 

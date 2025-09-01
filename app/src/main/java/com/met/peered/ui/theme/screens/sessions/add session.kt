@@ -94,7 +94,7 @@ fun AddSessionScreen(navController: NavHostController) {
                     value = time,
                     onValueChange = { time = it },
                     label = { Text("Time (e.g., Friday 2PM)") },
-                    leadingIcon = { Icon(Icons.Default.Time, contentDescription = "Time Icon") },
+                    leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = "Time Icon") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )

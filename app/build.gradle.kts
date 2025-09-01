@@ -80,4 +80,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.2")
     // Ktor client for Android (if needed)
     implementation("io.ktor:ktor-client-android:2.3.12")
+    dependencies {
+        // ... other dependencies
+        implementation("androidx.compose.material:material-icons-extended")
+    }
 }

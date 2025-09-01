@@ -32,8 +32,7 @@ data class Tutor(
 
 @Composable
 fun BookSessionScreen(
-    navController: NavHostController,
-    tutor: Tutor
+    navController: NavHostController
 ) {
     var title by remember { mutableStateOf("") }
     var time by remember { mutableStateOf("") }
@@ -49,14 +48,14 @@ fun BookSessionScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            "Book a Session with ${tutor.name}",
+            "Book a New Session",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF2E7D32),
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Text(
-            "Topic: ${tutor.subject}",
+            "Please provide the session details.",
             fontSize = 16.sp,
             color = Color.Gray,
             modifier = Modifier.padding(bottom = 32.dp)
@@ -105,7 +104,7 @@ fun BookSessionScreen(
                 if (title.isNotBlank() && time.isNotBlank()) {
                     // Logic to save the new session to the database goes here.
                     // For now, we'll just show a toast and navigate back.
-                    Toast.makeText(context, "Session with ${tutor.name} Booked!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Session Booked!", Toast.LENGTH_SHORT).show()
                     navController.popBackStack()
                 } else {
                     Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
@@ -137,6 +136,5 @@ fun BookSessionScreen(
 @Preview(showBackground = true)
 @Composable
 fun BookSessionPreview() {
-    val sampleTutor = Tutor("Diana", "History", "Wednesday 1PM")
-    BookSessionScreen(rememberNavController(),sampleTutor)
+    BookSessionScreen(rememberNavController())
 }

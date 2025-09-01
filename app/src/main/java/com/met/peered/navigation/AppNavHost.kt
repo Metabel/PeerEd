@@ -10,11 +10,12 @@ import com.met.peered.ui.theme.screens.home.HomeScreen
 import com.met.peered.ui.theme.screens.register.RegisterScreen
 import com.met.peered.ui.theme.screens.splash.SplashScreen
 import com.met.peered.ui.screens.LoginScreen
-import com.met.peered.ui.screens.StudentDashboard
 import com.met.peered.ui.screens.TutorDashboard
+import com.met.peered.ui.theme.screens.sessions.AddSessionScreen
+import com.met.peered.ui.theme.screens.sessions.BookSessionScreen
+import com.met.peered.ui.theme.screens.student.StudentDashboard
 import com.met.peered.ui.theme.screens.student.StudentProfileScreen
 import com.met.peered.ui.theme.screens.student.StudentTutorsScreen
-import com.met.peered.ui.theme.screens.tutor.TutorProfilePreview
 import com.met.peered.ui.theme.screens.tutor.TutorProfileScreen
 import com.met.peered.ui.theme.screens.tutor.TutorSessionsScreen
 
@@ -40,6 +41,10 @@ fun AppNavHost(
         composable(ROUTE_TUTOR_PROFILE){ TutorProfileScreen(navController) }
         composable(ROUTE_TUTOR_SESSION){ TutorSessionsScreen(navController) }
         composable(ROUTE_STUDENT_TUTOR){ StudentTutorsScreen(navController) }
+        composable(ROUTE_ADD_SESSION){ AddSessionScreen(navController) }
+        composable(ROUTE_BOOK_SESSION){ BookSessionScreen(navController) }
+
+
 
 
 
