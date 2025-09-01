@@ -1,4 +1,4 @@
-package com.met.peered.ui.screens
+package com.met.peered.ui.theme.screens.student
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -27,11 +27,11 @@ fun StudentProfileScreen(
 
     var student by remember { mutableStateOf<Person?>(null) }
 
-    LaunchedEffect(Unit) {
-        authViewModel.getCurrentUserProfile { user ->
-            student = user
-        }
-    }
+   // LaunchedEffect(Unit) {
+      //  authViewModel.getCurrentUserProfile { user ->
+        //    student = user
+       // }
+   // }
 
     Column(
         modifier = Modifier

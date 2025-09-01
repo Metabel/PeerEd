@@ -1,4 +1,6 @@
-package com.met.peered.ui.screens
+
+package com.met.peered.ui.theme.screens.student
+
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

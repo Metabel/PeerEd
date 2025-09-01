@@ -39,7 +39,10 @@ class AuthViewModel(
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                supabase.auth.signUpWith(Email)
+                supabase.auth.signUpWith(Email){
+                    this.email=email
+                    this.password=pass
+                }
 
                 // Insert user into "persons" table
                 val person = Person(fullname = fullname, email = email, role = role.lowercase())

@@ -25,11 +25,11 @@ fun TutorProfileScreen(
 ) {
     var tutor by remember { mutableStateOf<Person?>(null) }
 
-    LaunchedEffect(Unit) {
-        authViewModel.getCurrentUserProfile { user ->
-            tutor = user
-        }
-    }
+   // LaunchedEffect(Unit) {
+     //   authViewModel.getCurrentUserProfile { user ->
+         //   tutor = user
+       // }
+   // }
 
     Column(
         modifier = Modifier
