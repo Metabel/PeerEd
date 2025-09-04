@@ -1,5 +1,7 @@
 package com.met.peered.ui.theme.screens.splash
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,8 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,33 +34,53 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(navController: NavHostController) {
-    // Use a constant key like Unit to ensure the effect runs only once
-    LaunchedEffect(Unit) {
-        delay(2000)
-        navController.navigate(ROUTE_REGISTER) {
+    // We use a separate Animatable to control the alpha (transparency) of the content for a fade-in effect.
+    val alpha = remember { Animatable(0f) }
 
+    // This coroutine runs once to perform the animation and navigation logic.
+    LaunchedEffect(key1 = true) {
+        // Fade in the content over 1000ms.
+        alpha.animateTo(1f, animationSpec = tween(1000))
+
+        // Wait for an additional 1000ms after the fade-in is complete.
+        delay(1000)
+
+        // Navigate to the register screen and pop the splash screen from the back stack.
+        navController.navigate(ROUTE_REGISTER) {
             popUpTo(ROUTE_SPLASH) { inclusive = true }
         }
     }
 
+    // The Box and Column layout remains the same for content placement.
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F9FF)), // light blue background
+            .background(Color(0xFFE3F2FD)), // A more vibrant and a consistent light blue background.
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = "PeerEd logo",
-                modifier = Modifier.size(150.dp)
+                modifier = Modifier
+                    .size(200.dp) // Increase logo size for better visibility.
+                    .alpha(alpha.value) // Apply the fade-in animation.
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = "Welcome to PeerEd",
-                fontSize = 32.sp, // Increase font size
+                fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary // Use a theme color for contrast
+                color = Color(0xFF1565C0), // Use a deep blue for a bold, consistent theme.
+                modifier = Modifier.alpha(alpha.value) // Apply the fade-in animation to the text as well.
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Connecting students and tutors",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color(0xFF6A6A6A), // A soft gray for a tagline
+                modifier = Modifier.alpha(alpha.value) // Apply the fade-in animation.
             )
         }
     }

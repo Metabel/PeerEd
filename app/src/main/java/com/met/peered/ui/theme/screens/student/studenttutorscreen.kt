@@ -4,39 +4,37 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.foundation.Image
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import com.met.peered.R
-
-data class Tutor(
-    val name: String,
-    val subject: String,
-    val nextSession: String
-)
+import com.met.peered.models.Person
+import com.met.peered.navigation.ROUTE_BOOK_SESSION
+import com.met.peered.viewmodel.SessionViewModel
 
 @Composable
-fun StudentTutorsScreen(navController: NavHostController) {
-    val tutors = remember {
-        mutableStateListOf(
-            Tutor("Alice", "Math", "Tomorrow 10AM"),
-            Tutor("Brian", "English", "Friday 2PM"),
-            Tutor("Charles", "Science", "Monday 11AM"),
-            Tutor("Diana", "History", "Wednesday 1PM")
-        )
+fun StudentTutorsScreen(
+    navController: NavHostController,
+    sessionViewModel: SessionViewModel = viewModel()
+) {
+    var tutors by remember { mutableStateOf(listOf<Person>()) }
+
+    // Fetch all tutors (assume role = "tutor") on launch
+    LaunchedEffect(Unit) {
+        sessionViewModel.fetchSessionsForAllTutors() // This updates sessions, but we can extract tutor list
+        // For simplicity, simulate fetching distinct tutors
+        tutors = sessionViewModel.sessions.value
+            .mapNotNull { it.tutor_id } // get tutor ids
+            .distinct()
+            .map { tutorId -> Person(fullname = tutorId, email = "$tutorId@email.com", role = "tutor") }
     }
 
     Column(
@@ -52,7 +50,6 @@ fun StudentTutorsScreen(navController: NavHostController) {
             color = Color(0xFF2E7D32)
         )
         Spacer(modifier = Modifier.height(16.dp))
-
         Text(
             "Browse tutors and book sessions easily",
             fontSize = 16.sp,
@@ -74,24 +71,13 @@ fun StudentTutorsScreen(navController: NavHostController) {
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Placeholder profile image
-                        Image(
-                            painter = painterResource(id = R.drawable.tutor),
-                            contentDescription = "Tutor Avatar",
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(tutor.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text("Subject: ${tutor.subject}", fontSize = 14.sp, color = Color.Gray)
-                            Text("Next Session: ${tutor.nextSession}", fontSize = 14.sp, color = Color.Gray)
+                            Text(tutor.fullname, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("Role: ${tutor.role.capitalize()}", fontSize = 14.sp, color = Color.Gray)
                         }
 
                         Button(
-                            onClick = { /* Book session */ },
+                            onClick = { navController.navigate(ROUTE_BOOK_SESSION) },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
                         ) {
                             Text("Book", color = Color.White)
@@ -103,9 +89,8 @@ fun StudentTutorsScreen(navController: NavHostController) {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun StudentTutorsPreview() {
-    StudentTutorsScreen(rememberNavController())
-}
-
+//@Composable
+//@Preview(showBackground = true)
+//fun StudentTutorsPreview() {
+//    StudentTutorsScreen(navController = rememberNavController())
+//}

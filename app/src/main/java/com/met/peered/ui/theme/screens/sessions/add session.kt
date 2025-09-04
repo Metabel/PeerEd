@@ -1,144 +1,127 @@
 package com.met.peered.ui.theme.screens.sessions
 
-
-import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.met.peered.navigation.ROUTE_TUTOR
+import com.met.peered.models.Session
+import com.met.peered.viewmodel.SessionViewModel
+import java.util.Date
 
+// ---------- RUNTIME COMPOSABLE ---------- //
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddSessionScreen(navController: NavHostController) {
+fun AddSessionScreen(
+    navController: NavHostController,
+    tutorId: String,
+    studentId: String,
+    sessionViewModel: SessionViewModel
+) {
+    // Get the ViewModel using the `viewModel()` function.
+    // This is the correct way to instantiate a ViewModel in Compose.
+    val sessionViewModel: SessionViewModel = viewModel()
+
+    AddSessionContent(
+        tutorId = tutorId,
+        studentId = studentId,
+        onSave = { session ->
+            // Save to database using your real ViewModel
+            sessionViewModel.addSession(session)
+            // Go back to previous screen
+            navController.popBackStack()
+        }
+    )
+}
+
+// ---------- UI ONLY - NO DATABASE HERE ---------- //
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddSessionContent(
+    tutorId: String,
+    studentId: String,
+    onSave: (Session) -> Unit
+) {
     var title by remember { mutableStateOf("") }
-    var student by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
     var time by remember { mutableStateOf("") }
-    val context = LocalContext.current
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF0F4F8)) // Soft, light blue background
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            "Book a New Session",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1565C0),
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        Text(
-            "Fill in the details below to schedule a new session.",
-            fontSize = 14.sp,
-            color = Color.Gray,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp)
-                .clip(RoundedCornerShape(16.dp)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
-            ) {
-                // Session Title Field
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Session Title") },
-                    leadingIcon = { Icon(Icons.Default.Star, contentDescription = "Title Icon") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Add Session", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF1565C0),
+                    titleContentColor = Color.White
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Student's Name Field
-                OutlinedTextField(
-                    value = student,
-                    onValueChange = { student = it },
-                    label = { Text("Student's Name") },
-                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = "Student Icon") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Time Field
-                OutlinedTextField(
-                    value = time,
-                    onValueChange = { time = it },
-                    label = { Text("Time (e.g., Friday 2PM)") },
-                    leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = "Time Icon") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Save Button
-        Button(
-            onClick = {
-                if (title.isNotBlank() && student.isNotBlank() && time.isNotBlank()) {
-                    // Logic to save the new session to the database would go here.
-                    // For now, we'll just show a toast and navigate back.
-                    Toast.makeText(context, "Session Saved!", Toast.LENGTH_SHORT).show()
-                    navController.popBackStack()
-                } else {
-                    Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .height(50.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1565C0))
-        ) {
-            Text("Save Session", color = Color.White, fontSize = 16.sp)
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Cancel Button
-        TextButton(
-            onClick = { navController.navigate(ROUTE_TUTOR) }
-        ) {
-            Text(
-                "Cancel",
-                color = Color.Gray,
-                fontSize = 14.sp
             )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(16.dp)
+                .fillMaxSize()
+        ) {
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Title") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Description") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = time,
+                onValueChange = { time = it },
+                label = { Text("Time") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    // Build new session object
+                    val newSession = Session(
+                        tutor_id = tutorId,
+                        student_id = studentId,
+                        title = title.trim(),
+                        description = description.trim(),
+                        time = time.trim(),
+                        created_at = Date().toString()
+                    )
+                    onSave(newSession)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1565C0))
+            ) {
+                Text("Save Session", color = Color.White)
+            }
         }
     }
 }
 
+// ---------- PREVIEW - MOCK DATA ---------- //
 @Preview(showBackground = true)
 @Composable
 fun AddSessionPreview() {
-    AddSessionScreen(rememberNavController())
+    AddSessionContent(
+        tutorId = "preview-tutor-id",
+        studentId = "preview-student-id",
+        onSave = { /* do nothing in preview */ }
+    )
 }

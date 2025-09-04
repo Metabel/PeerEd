@@ -4,6 +4,8 @@ import android.content.Context
 import android.widget.Toast
 import androidx.navigation.NavHostController
 import com.met.peered.models.Person
+import com.met.peered.models.UserProfile
+import com.met.peered.navigation.ROUTE_HOME
 import com.met.peered.supabaseclientprovider.supabaseclientprovider
 import com.met.peered.navigation.ROUTE_LOGIN
 import com.met.peered.navigation.ROUTE_STUDENT
@@ -16,16 +18,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+
+
+
 class AuthViewModel(
     private val navController: NavHostController,
     private val context: Context
 ) {
 
-    private val supabase = supabaseclientprovider.client
+     val supabase = supabaseclientprovider.client
 
-    // -----------------------
-    // Signup
-    // -----------------------
     fun signup(fullname: String, email: String, pass: String, confirmpass: String, role: String) {
         if (email.isBlank() || pass.isBlank() || confirmpass.isBlank()) {
             Toast.makeText(context, "Please fill all fields", Toast.LENGTH_LONG).show()
@@ -39,12 +41,11 @@ class AuthViewModel(
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                supabase.auth.signUpWith(Email){
-                    this.email=email
-                    this.password=pass
+                supabase.auth.signUpWith(Email) {
+                    this.email = email
+                    this.password = pass
                 }
 
-                // Insert user into "persons" table
                 val person = Person(fullname = fullname, email = email, role = role.lowercase())
                 supabase.from("persons").insert(person)
 
@@ -60,55 +61,82 @@ class AuthViewModel(
         }
     }
 
-    // -----------------------
-    // Login with role-based navigation
-    // -----------------------
+    //login
     fun login(email: String, pass: String) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Sign in
-                supabase.auth.signInWith(Email) {
+                // ✅ Sign in
+                val result = supabase.auth.signInWith(Email) {
                     this.email = email
                     this.password = pass
                 }
 
-                // Fetch the user directly from "persons" table by email
-                val personResponse = supabase
+                // ✅ Fetch user role by email from person table
+                val person = supabase
                     .from("persons")
-                    .select()
-                    .eq("email", email)
-                    .execute<Person>()
-
-                val person = personResponse.data?.firstOrNull()
-
-                withContext(Dispatchers.Main) {
-                    if (person != null) {
-                        Toast.makeText(context, "Successfully logged in", Toast.LENGTH_SHORT).show()
-
-                        when (person.role.lowercase()) {
-                            "student" -> navController.navigate(ROUTE_STUDENT) {
-                                popUpTo(ROUTE_LOGIN) { inclusive = true }
-                            }
-                            "tutor" -> navController.navigate(ROUTE_TUTOR) {
-                                popUpTo(ROUTE_LOGIN) { inclusive = true }
-                            }
-                            else -> Toast.makeText(context, "Unknown role. Contact support.", Toast.LENGTH_LONG).show()
+                    .select {
+                        filter {
+                            eq("email", email,)   // use email to match
                         }
-                    } else {
-                        Toast.makeText(context, "User not found", Toast.LENGTH_LONG).show()
+                    }
+                    .decodeSingle<Person>()
+                val role = person.role.lowercase()
+
+                // val role = roleResponse["role"] as? String
+
+                CoroutineScope(Dispatchers.Main).launch {
+                    Toast.makeText(context, "Successfully logged in", Toast.LENGTH_SHORT).show()
+                    when (role?.lowercase()) {
+                        "tutor" -> navController.navigate(ROUTE_TUTOR)
+                        "student" -> navController.navigate(ROUTE_STUDENT)
+                        else -> navController.navigate(ROUTE_HOME) // fallback
                     }
                 }
+
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Error logging in: ${e.message}", Toast.LENGTH_SHORT).show()
+                CoroutineScope(Dispatchers.Main).launch {
+                    Toast.makeText(context, "Error logging in: ${e.message}", Toast.LENGTH_SHORT)
+                        .show()
                 }
             }
         }
     }
 
-    // -----------------------
-    // Logout
-    // -----------------------
+    fun fetchUserProfile(email: String, onResult: (UserProfile?) -> Unit) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                // Fetch the user's profile from the 'persons' table using their email.
+                val person = supabase
+                    .from("persons")
+                    .select {
+                        filter {
+                            eq("email", email)
+                        }
+                    }
+                    .decodeSingle<Person>()
+
+                // Create a UserProfile object from the fetched data.
+                val userProfile = UserProfile(
+                    fullname = person.fullname,
+                    email = person.email,
+                    role = person.role
+                )
+
+                // Return the UserProfile object via the callback.
+                withContext(Dispatchers.Main) {
+                    onResult(userProfile)
+                }
+            } catch (e: Exception) {
+                // If an error occurs, print the stack trace and return null via the callback.
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    onResult(null)
+                    Toast.makeText(context, "Error fetching profile: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     fun logout() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -125,3 +153,10 @@ class AuthViewModel(
         }
     }
 }
+
+
+
+
+
+
+

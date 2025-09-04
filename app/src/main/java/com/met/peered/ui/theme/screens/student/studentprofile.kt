@@ -3,90 +3,153 @@ package com.met.peered.ui.theme.screens.student
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.met.peered.models.Person
 import com.met.peered.viewmodel.AuthViewModel
+import io.github.jan.supabase.gotrue.auth
 
 @Composable
 fun StudentProfileScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    authViewModel: AuthViewModel
 ) {
-    val context = LocalContext.current
-    val authViewModel = AuthViewModel(navController, context)
+    var studentProfile by remember { mutableStateOf<com.met.peered.models.UserProfile?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
 
-    var student by remember { mutableStateOf<Person?>(null) }
+    // Fetch logged-in student's details
+    LaunchedEffect(Unit) {
+        val email = authViewModel.supabase.auth.currentUserOrNull()?.email
+        if (email != null) {
+            authViewModel.fetchUserProfile(email) { profile ->
+                studentProfile = profile
+                isLoading = false
+            }
+        } else {
+            isLoading = false
+        }
+    }
 
-   // LaunchedEffect(Unit) {
-      //  authViewModel.getCurrentUserProfile { user ->
-        //    student = user
-       // }
-   // }
-
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF9FFF5))
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF2E7D32), Color(0xFFA5D6A7)) // green gradient to match dashboard
+                )
+            )
     ) {
-        Text(
-            "Student Profile",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF2E7D32)
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        student?.let {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
-                shape = RoundedCornerShape(12.dp),
-                elevation = CardDefaults.cardElevation(6.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Full Name:", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Text(it.fullname, fontSize = 16.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text("Email:", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Text(it.email, fontSize = 16.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text("Role:", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Text(it.role.replaceFirstChar { char -> char.uppercase() }, fontSize = 16.sp)
+        when {
+            isLoading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color.White)
                 }
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Button(
-                onClick = { /* Edit profile navigation */ },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
-            ) {
-                Text("Edit Profile", color = Color.White)
+            studentProfile == null -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Profile not found", color = Color.White)
+                }
             }
-        } ?: run {
-            Text("Loading profile...", color = Color.Gray, fontSize = 16.sp)
+            else -> {
+                val student = studentProfile!!
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Student Name and Role
+                    Text(
+                        text = student.fullname,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+
+                    Text(
+                        text = "Student",
+                        fontSize = 16.sp,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Profile Details Card
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = CardDefaults.cardElevation(6.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            ProfileDetailItem(
+                                icon = Icons.Default.Person,
+                                label = "Full Name",
+                                value = student.fullname
+                            )
+                            Divider(modifier = Modifier.padding(vertical = 8.dp))
+                            ProfileDetailItem(
+                                icon = Icons.Default.Email,
+                                label = "Email",
+                                value = student.email
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Back Button Only
+                    Button(
+                        onClick = { navController.popBackStack() },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                    ) {
+                        Text("Back", color = Color(0xFF2E7D32))
+                    }
+                }
+            }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun StudentProfilePreview() {
-    StudentProfileScreen(rememberNavController())
+fun ProfileDetailItem(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    value: String
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color(0xFF2E7D32),
+            modifier = Modifier.size(28.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            Text(text = label, fontSize = 14.sp, color = Color.Gray)
+            Text(text = value, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+        }
+    }
 }
+
+//@Preview(showBackground = true)
+//@Composable
+//fun StudentProfilePreview() {
+//    StudentProfileScreen(rememberNavController())
+//}
